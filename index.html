@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="sd" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>منهنجو حساب</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --green: #1a8f3c;
+    --green-light: #e6f6ea;
+    --red: #d63031;
+    --red-light: #fdeaea;
+    --ink: #2d3436;
+    --muted: #7a8288;
+    --bg: #f4f6f5;
+    --card: #ffffff;
+  }
+
+  body {
+    font-family: "Noto Naskh Arabic", "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding-bottom: 30px;
+    line-height: 1.7;
+  }
+
+  /* مٿين پٽي */
+  .top {
+    background: linear-gradient(135deg, #14532d, #1a8f3c);
+    color: #fff;
+    padding: 20px 16px 26px;
+    border-radius: 0 0 24px 24px;
+    text-align: center;
+  }
+  .top .title { font-size: 24px; font-weight: 700; letter-spacing: 0.5px; }
+  .top .date { font-size: 16px; opacity: 0.9; margin-top: 4px; }
+
+  .balance-label { font-size: 17px; margin-top: 16px; opacity: 0.9; }
+  .balance {
+    font-size: 44px;
+    font-weight: 800;
+    margin-top: 2px;
+    word-break: break-all;
+    direction: ltr;
+  }
+
+  /* اڄ جو خلاصو */
+  .today-row {
+    display: flex;
+    gap: 10px;
+    margin: -18px 14px 0;
+  }
+  .today-box {
+    flex: 1;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 12px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+  }
+  .today-box .lbl { font-size: 15px; color: var(--muted); }
+  .today-box .amt { font-size: 22px; font-weight: 700; margin-top: 2px; direction: ltr; }
+  .amt.in { color: var(--green); }
+  .amt.out { color: var(--red); }
+
+  /* لکڻ وارو حصو */
+  .entry {
+    background: var(--card);
+    margin: 14px;
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+  }
+  .entry label { font-size: 17px; font-weight: 600; display: block; margin-bottom: 8px; }
+  .amount-input {
+    width: 100%;
+    font-size: 32px;
+    font-weight: 700;
+    padding: 12px 14px;
+    border: 2px solid #dfe6e9;
+    border-radius: 14px;
+    text-align: center;
+    color: var(--ink);
+    background: #fafafa;
+    direction: ltr;
+  }
+  .amount-input:focus { outline: none; border-color: var(--green); background:#fff; }
+
+  .note-input {
+    width: 100%;
+    font-size: 18px;
+    font-family: inherit;
+    padding: 10px 14px;
+    border: 2px solid #dfe6e9;
+    border-radius: 12px;
+    margin-top: 10px;
+    background: #fafafa;
+  }
+  .note-input:focus { outline: none; border-color: var(--green); background:#fff; }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 14px; }
+  .big-btn {
+    flex: 1;
+    border: none;
+    border-radius: 16px;
+    padding: 18px 6px;
+    font-size: 20px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.08s;
+  }
+  .big-btn:active { transform: scale(0.96); }
+  .btn-in { background: var(--green); }
+  .btn-out { background: var(--red); }
+
+  .msg {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 10px;
+    min-height: 22px;
+  }
+  .msg.ok { color: var(--green); }
+  .msg.err { color: var(--red); }
+
+  /* حساب جي فهرست */
+  .history-title {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 20px 18px 6px;
+  }
+
+  .day-block { margin: 10px 14px; }
+  .day-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 4px 6px;
+    gap: 8px;
+  }
+  .day-head .day-total { font-size: 13px; white-space: nowrap; }
+
+  .item {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .item .dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot.in { background: var(--green); }
+  .dot.out { background: var(--red); }
+
+  .item .info { flex: 1; min-width: 0; }
+  .item .note { font-size: 17px; font-weight: 600; }
+  .item .time { font-size: 13px; color: var(--muted); margin-top: 1px; }
+  .item .val { font-size: 18px; font-weight: 700; white-space: nowrap; direction: ltr; }
+  .val.in { color: var(--green); }
+  .val.out { color: var(--red); }
+
+  .del-btn, .edit-btn {
+    border: none;
+    background: #f1f2f6;
+    color: var(--muted);
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .del-btn:active { background: var(--red-light); color: var(--red); }
+  .edit-btn:active { background: #fff3cd; color: #7a5c00; }
+
+  /* سڌارڻ وارو نوٽيس */
+  .edit-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: #fff3cd;
+    color: #7a5c00;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .edit-banner button {
+    border: none;
+    background: #7a5c00;
+    color: #fff;
+    border-radius: 10px;
+    padding: 6px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: 17px;
+    margin: 30px 20px;
+    line-height: 1.9;
+  }
+
+  /* PDF بٽڻ */
+  .pdf-btn {
+    display: block;
+    width: calc(100% - 28px);
+    margin: 22px 14px 10px;
+    border: none;
+    border-radius: 16px;
+    padding: 18px 6px;
+    font-size: 20px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(135deg, #1e5799, #2980b9);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    transition: transform 0.08s;
+  }
+  .pdf-btn:active { transform: scale(0.97); }
+
+  /* ڇپائي (PDF) لاءِ صاف نظارو */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .top {
+      background: none;
+      color: #000;
+      border-bottom: 2px solid #000;
+      border-radius: 0;
+      padding: 10px 0 14px;
+    }
+    .today-row, .entry, .pdf-btn, .del-btn, .edit-btn { display: none !important; }
+    .item, .today-box { box-shadow: none; border: 1px solid #ddd; }
+    .history-title { margin-top: 10px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="top">
+    <div class="title">🪔 منهنجو حساب</div>
+    <div class="date" id="todayDate"></div>
+    <div class="balance-label">ڪل بچت</div>
+    <div class="balance" id="balance">₹0</div>
+  </div>
+
+  <div class="today-row">
+    <div class="today-box">
+      <div class="lbl">اڄ مليا</div>
+      <div class="amt in" id="todayIn">₹0</div>
+    </div>
+    <div class="today-box">
+      <div class="lbl">اڄ خرچ</div>
+      <div class="amt out" id="todayOut">₹0</div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="edit-banner" id="editBanner" style="display:none">
+      <span>✏️ حساب سڌاريو پيا — نئين رقم لکي بٽڻ دٻايو</span>
+      <button onclick="cancelEdit()">ڇڏي ڏيو</button>
+    </div>
+    <label>رقم لکو (₹)</label>
+    <input type="number" inputmode="numeric" class="amount-input" id="amount" placeholder="0">
+    <input type="text" class="note-input" id="note" placeholder="ڇا جو؟ (جيئن: کير، ڀاڄي)">
+    <div class="btn-row">
+      <button class="big-btn btn-in" onclick="addEntry('in')">✚ پئسا مليا</button>
+      <button class="big-btn btn-out" onclick="addEntry('out')">− خرچ ٿيو</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="history-title">📖 پراڻو حساب</div>
+  <div id="history"></div>
+
+  <button class="pdf-btn" onclick="makePdf()">📄 PDF ٺاهيو</button>
+
+<script>
+  var STORE_KEY = 'mera_hisab_v1';
+
+  var SINDHI_MONTHS = ['جنوري','فيبروري','مارچ','اپريل','مئي','جون','جولاءِ','آگسٽ','سيپٽمبر','آڪٽوبر','نومبر','ڊسمبر'];
+  var SINDHI_DAYS = ['آچر','سومر','اڱارو','اربع','خميس','جمعو','ڇنڇر'];
+
+  function loadEntries() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveEntries(entries) {
+    localStorage.setItem(STORE_KEY, JSON.stringify(entries));
+  }
+
+  function formatMoney(n) {
+    return '₹' + n.toLocaleString('en-IN');
+  }
+
+  function dateKey(d) {
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  function sindhiDate(d) {
+    return SINDHI_DAYS[d.getDay()] + '، ' + d.getDate() + ' ' + SINDHI_MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function sindhiTime(d) {
+    var h = d.getHours();
+    var m = d.getMinutes();
+    var pahar = 'صبح';
+    if (h >= 12 && h < 17) pahar = 'منجهند';
+    else if (h >= 17) pahar = 'شام';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return pahar + ' ' + h12 + ':' + (m < 10 ? '0' + m : m);
+  }
+
+  function showMsg(text, type) {
+    var el = document.getElementById('msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+    setTimeout(function () {
+      el.textContent = '';
+    }, 2500);
+  }
+
+  var editingId = null;
+
+  function addEntry(type) {
+    var amountEl = document.getElementById('amount');
+    var noteEl = document.getElementById('note');
+    var amount = parseFloat(amountEl.value);
+
+    if (!amount || amount <= 0) {
+      showMsg('پهرين رقم لکو ⚠️', 'err');
+      amountEl.focus();
+      return;
+    }
+
+    var entries = loadEntries();
+    var newEntries;
+
+    if (editingId !== null) {
+      // پراڻي حساب کي سڌاريو
+      newEntries = entries.map(function (e) {
+        if (e.id !== editingId) return e;
+        return {
+          id: e.id,
+          type: type,
+          amount: amount,
+          note: noteEl.value.trim(),
+          time: e.time
+        };
+      });
+      saveEntries(newEntries);
+      cancelEdit();
+      showMsg('حساب سڌرجي ويو ✅', 'ok');
+    } else {
+      newEntries = entries.concat([{
+        id: Date.now(),
+        type: type,
+        amount: amount,
+        note: noteEl.value.trim(),
+        time: new Date().toISOString()
+      }]);
+      saveEntries(newEntries);
+      amountEl.value = '';
+      noteEl.value = '';
+      showMsg(type === 'in' ? 'پئسا شامل ٿيا ✅' : 'خرچ لکجي ويو ✅', 'ok');
+    }
+    render();
+  }
+
+  function editEntry(id) {
+    var entries = loadEntries();
+    var entry = null;
+    entries.forEach(function (e) { if (e.id === id) entry = e; });
+    if (!entry) return;
+
+    editingId = id;
+    document.getElementById('amount').value = entry.amount;
+    document.getElementById('note').value = entry.note || '';
+    document.getElementById('editBanner').style.display = 'flex';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('amount').focus();
+  }
+
+  function cancelEdit() {
+    editingId = null;
+    document.getElementById('amount').value = '';
+    document.getElementById('note').value = '';
+    document.getElementById('editBanner').style.display = 'none';
+  }
+
+  function deleteEntry(id) {
+    if (!confirm('ڇا هي حساب هٽائڻو آهي؟')) return;
+    var entries = loadEntries().filter(function (e) { return e.id !== id; });
+    saveEntries(entries);
+    render();
+  }
+
+  function render() {
+    var entries = loadEntries();
+    var todayKey = dateKey(new Date());
+
+    var balance = 0, todayIn = 0, todayOut = 0;
+    entries.forEach(function (e) {
+      var isToday = dateKey(new Date(e.time)) === todayKey;
+      if (e.type === 'in') {
+        balance += e.amount;
+        if (isToday) todayIn += e.amount;
+      } else {
+        balance -= e.amount;
+        if (isToday) todayOut += e.amount;
+      }
+    });
+
+    document.getElementById('balance').textContent = formatMoney(balance);
+    document.getElementById('todayIn').textContent = formatMoney(todayIn);
+    document.getElementById('todayOut').textContent = formatMoney(todayOut);
+
+    // ڏينهن جي حساب سان گروپ ٺاهيو (نئون پهرين)
+    var groups = {};
+    var order = [];
+    entries.slice().reverse().forEach(function (e) {
+      var k = dateKey(new Date(e.time));
+      if (!groups[k]) { groups[k] = []; order.push(k); }
+      groups[k].push(e);
+    });
+
+    var historyEl = document.getElementById('history');
+    historyEl.innerHTML = '';
+
+    if (entries.length === 0) {
+      historyEl.innerHTML = '<div class="empty">اڃا ڪو حساب ناهي.<br>مٿي رقم لکي بٽڻ دٻايو 🙂</div>';
+      return;
+    }
+
+    order.forEach(function (k) {
+      var dayEntries = groups[k];
+      var d = new Date(dayEntries[0].time);
+
+      var dayIn = 0, dayOut = 0;
+      dayEntries.forEach(function (e) {
+        if (e.type === 'in') dayIn += e.amount; else dayOut += e.amount;
+      });
+
+      var block = document.createElement('div');
+      block.className = 'day-block';
+
+      var head = document.createElement('div');
+      head.className = 'day-head';
+      var dayName = (k === todayKey) ? 'اڄ — ' + sindhiDate(d) : sindhiDate(d);
+      head.innerHTML = '<span>' + dayName + '</span>' +
+        '<span class="day-total">مليا ' + formatMoney(dayIn) + ' · خرچ ' + formatMoney(dayOut) + '</span>';
+      block.appendChild(head);
+
+      dayEntries.forEach(function (e) {
+        var item = document.createElement('div');
+        item.className = 'item';
+
+        var dot = document.createElement('div');
+        dot.className = 'dot ' + e.type;
+
+        var info = document.createElement('div');
+        info.className = 'info';
+        var noteText = e.note || (e.type === 'in' ? 'پئسا مليا' : 'خرچ');
+        var noteDiv = document.createElement('div');
+        noteDiv.className = 'note';
+        noteDiv.textContent = noteText;
+        var timeDiv = document.createElement('div');
+        timeDiv.className = 'time';
+        timeDiv.textContent = sindhiTime(new Date(e.time));
+        info.appendChild(noteDiv);
+        info.appendChild(timeDiv);
+
+        var val = document.createElement('div');
+        val.className = 'val ' + e.type;
+        val.textContent = (e.type === 'in' ? '+' : '−') + formatMoney(e.amount);
+
+        var edit = document.createElement('button');
+        edit.className = 'edit-btn';
+        edit.textContent = '✏️';
+        edit.onclick = function () { editEntry(e.id); };
+
+        var del = document.createElement('button');
+        del.className = 'del-btn';
+        del.textContent = '✕';
+        del.onclick = function () { deleteEntry(e.id); };
+
+        item.appendChild(dot);
+        item.appendChild(info);
+        item.appendChild(val);
+        item.appendChild(edit);
+        item.appendChild(del);
+        block.appendChild(item);
+      });
+
+      historyEl.appendChild(block);
+    });
+  }
+
+  function makePdf() {
+    window.print();
+  }
+
+  function refreshDate() {
+    document.getElementById('todayDate').textContent = sindhiDate(new Date());
+  }
+
+  // جيڪڏهن ايپ کليل رهي ۽ ڏينهن بدلجي وڃي، ته تاريخ ۽ حساب پاڻ نئون ٿئي
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { refreshDate(); render(); }
+  });
+  setInterval(function () { refreshDate(); render(); }, 60000);
+
+  refreshDate();
+  render();
+
+  // آف لائين هلائڻ لاءِ (انسٽال کان پوءِ نيٽ جي ضرورت ناهي)
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>
